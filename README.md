@@ -30,3 +30,16 @@ Berdasarkan ketentuan soal:
 | DELETE | `/api/cities/{city}` | Hapus kota (soft delete) | 204 / 404 |
 
 > Catatan: `DELETE /api/provinces/{province}` mengembalikan status **409** (`Province still has cities.`) apabila provinsi masih memiliki data kota.
+
+### District (`/api/districts`)
+
+| Method | URL | Keterangan | Status |
+| --- | --- | --- | --- |
+| GET | `/api/districts` | Daftar kecamatan (paginasi 10/halaman, urut `code`) | 200 |
+| GET | `/api/cities/{city}/districts` | Daftar kecamatan di satu kota (paginasi 10/halaman, urut `code`) | 200 / 404 |
+| GET | `/api/districts/{district}` | Detail kecamatan beserta data induk (`city`) | 200 / 404 |
+| POST | `/api/districts` | Tambah kecamatan baru | 201 / 422 |
+| PUT / PATCH | `/api/districts/{district}` | Ubah data kecamatan (`PUT` wajib lengkap, `PATCH` boleh sebagian) | 200 / 422 / 404 |
+| DELETE | `/api/districts/{district}` | Hapus kecamatan (soft delete) | 204 / 404 |
+
+> Catatan: `DELETE /api/cities/{city}` mengembalikan status **409** (`City still has districts.`) apabila kota masih memiliki data kecamatan.
