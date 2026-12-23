@@ -43,3 +43,62 @@ Berdasarkan ketentuan soal:
 | DELETE | `/api/districts/{district}` | Hapus kecamatan (soft delete) | 204 / 404 |
 
 > Catatan: `DELETE /api/cities/{city}` mengembalikan status **409** (`City still has districts.`) apabila kota masih memiliki data kecamatan.
+
+## Tugas 3 — Autentikasi JWT, Hak Akses, dan Restore
+
+### Tabel Hak Akses
+
+| Endpoint | Tanpa Token | `user` | `operator` | `admin` |
+| --- | --- | --- | --- | --- |
+| `GET` semua endpoint `provinces`, `cities`, `districts` | 401 | 200 | 200 | 200 |
+| `POST`, `PUT`, `PATCH`, `DELETE /api/provinces` | 401 | 403 | 403 | Diizinkan |
+| `POST`, `PUT`, `PATCH`, `DELETE /api/cities` dan `/api/districts` | 401 | 403 | Diizinkan | Diizinkan |
+| `POST /api/cities/{id}/restore` dan `/api/districts/{id}/restore` | 401 | 403 | 403 | Diizinkan |
+
+### Akun Uji (`UserSeeder`)
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `admin@example.com` | `admin123` | `admin` |
+| `operator@example.com` | `operator123` | `operator` |
+| `user@example.com` | `user123` | `user` |
+
+### Endpoint Restore
+
+| Method | URL | Keterangan | Status |
+| --- | --- | --- | --- |
+| POST | `/api/cities/{id}/restore` | Memulihkan kota yang terhapus (khusus `admin`) | 200 / 401 / 403 / 404 / 409 |
+| POST | `/api/districts/{id}/restore` | Memulihkan kecamatan yang terhapus (khusus `admin`) | 200 / 401 / 403 / 404 / 409 |
+
+### Contoh Respons Restore
+
+#### Berhasil (`200 OK`) — `POST /api/cities/5/restore`
+
+```json
+{
+    "data": {
+        "id": 5,
+        "province_id": 4,
+        "code": "99.99",
+        "name": "Kota Uji",
+        "created_at": "2026-12-23T08:00:00.000000Z",
+        "updated_at": "2026-12-23T08:01:00.000000Z"
+    }
+}
+```
+
+#### Ditolak (`409 Conflict`) — `POST /api/cities/5/restore` (ketika provinsi induk terhapus)
+
+```json
+{
+    "message": "Province is deleted."
+}
+```
+
+#### Ditolak (`409 Conflict`) — `POST /api/districts/9/restore` (ketika kota induk terhapus)
+
+```json
+{
+    "message": "City is deleted."
+}
+```

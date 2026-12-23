@@ -7,7 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,7 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('api/*') ? null : '/login'
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -26,14 +28,24 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
             if ($request->is('api/*')) {
-                $massage = match(true) {
-                    $e->getPrevious() instanceof ModelNotFoundException=> "Data not found",
-                    $e instanceof NotFoundHttpException => "EndPoint not found",
-                    default => $e->getMessage()
+                $message = match (true) {
+                    $e->getPrevious() instanceof ModelNotFoundException => 'Data not found.',
+                    $e instanceof NotFoundHttpException => 'Endpoint not found.',
+                    default => $e->getMessage(),
                 };
-                return response()->json(["massage" => $massage], $e->getStatusCode(), $e->getHeaders());
 
+                return response()->json(
+                    ['message' => $message],
+                    $e->getStatusCode(),
+                    $e->getHeaders(),
+                );
+            }
+        });
+
+        $exceptions->dontReport(JWTException::class);
+        $exceptions->render(function (JWTException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => $e->getMessage()], 401);
             }
         });
     })->create();
-
