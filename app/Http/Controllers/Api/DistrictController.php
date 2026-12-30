@@ -18,7 +18,7 @@ class DistrictController extends Controller
     /**
      * Daftar district
      *
-     * Mengembalikan district per halaman (10 data), diurutkan berdasarkan code.
+     * Untuk semua user yang login. Mengembalikan district per halaman (10 data), diurutkan berdasarkan code.
      */
     #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function index(): AnonymousResourceCollection
@@ -29,7 +29,7 @@ class DistrictController extends Controller
     /**
      * Daftar district berdasarkan city
      *
-     * Mengembalikan daftar district dalam satu city per halaman (10 data), diurutkan berdasarkan code.
+     * Untuk semua user yang login. Mengembalikan daftar district dalam satu city per halaman (10 data), diurutkan berdasarkan code.
      */
     #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function byCity(City $city): AnonymousResourceCollection
@@ -52,7 +52,7 @@ class DistrictController extends Controller
     /**
      * Detail district
      *
-     * Mengembalikan detail district beserta data induk city.
+     * Untuk semua user yang login. Mengembalikan detail district beserta data induk city.
      */
     public function show(District $district): DistrictResource
     {

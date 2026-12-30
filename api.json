@@ -3,7 +3,7 @@
     "info": {
         "title": "Web service",
         "version": "0.0.1",
-        "description": "REST API data wilayah (Province, City, dan District) untuk praktikum Pemrograman Web Service.\n\n**Autentikasi:** login di `POST /auth/login`, lalu kirim token di header\n`Authorization: Bearer <token>`. Token berlaku 60 menit.\n\n**Hak akses:**\n- Semua user yang login (`user`, `operator`, `admin`) boleh membaca data wilayah.\n- Menambah, mengubah, dan menghapus `city` serta `district` boleh untuk `operator` dan `admin`.\n- Mengelola `province` serta memulihkan (`restore`) data terhapus hanya untuk `admin`."
+        "description": "REST API data wilayah Indonesia (**Province**, **City**, dan **District**) untuk praktikum Pemrograman Web Service.\n\n**Autentikasi:**\n1. Kirim `POST /auth/login` dengan `email` dan `password` untuk mendapatkan JWT (`access_token`).\n2. Kirim token di header `Authorization: Bearer <token>` pada setiap endpoint yang dilindungi. Token berlaku 60 menit dan dapat diperbarui melalui `POST /auth/refresh`.\n\n**Tabel Hak Akses:**\n\n| Endpoint | Tanpa Token | `user` | `operator` | `admin` |\n| --- | --- | --- | --- | --- |\n| `POST /auth/login`, `POST /auth/refresh` | Publik | Publik | Publik | Publik |\n| `GET /auth/me`, `POST /auth/logout` | 401 | Diizinkan | Diizinkan | Diizinkan |\n| `GET` semua endpoint `provinces`, `cities`, `districts` | 401 | Diizinkan | Diizinkan | Diizinkan |\n| `POST`, `PUT`, `PATCH`, `DELETE /provinces` | 401 | 403 | 403 | Diizinkan |\n| `POST`, `PUT`, `PATCH`, `DELETE /cities` dan `/districts` | 401 | 403 | Diizinkan | Diizinkan |\n| `POST /cities/{id}/restore` dan `/districts/{id}/restore` | 401 | 403 | 403 | Diizinkan |"
     },
     "servers": [
         {
@@ -218,7 +218,7 @@
         "/cities": {
             "get": {
                 "operationId": "cities.index",
-                "description": "Mengembalikan city per halaman (10 data), diurutkan berdasarkan code.",
+                "description": "Untuk semua user yang login. Mengembalikan city per halaman (10 data), diurutkan berdasarkan code.",
                 "summary": "Daftar city",
                 "tags": [
                     "City"
@@ -430,7 +430,7 @@
         "/cities/{city}": {
             "get": {
                 "operationId": "cities.show",
-                "description": "Mengembalikan detail city beserta data induk province.",
+                "description": "Untuk semua user yang login. Mengembalikan detail city beserta data induk province.",
                 "summary": "Detail city",
                 "tags": [
                     "City"
@@ -599,7 +599,7 @@
         "/provinces/{province}/cities": {
             "get": {
                 "operationId": "city.byProvince",
-                "description": "Mengembalikan daftar city dalam satu province per halaman (10 data), diurutkan berdasarkan code.",
+                "description": "Untuk semua user yang login. Mengembalikan daftar city dalam satu province per halaman (10 data), diurutkan berdasarkan code.",
                 "summary": "Daftar city berdasarkan province",
                 "tags": [
                     "City"
@@ -858,7 +858,7 @@
         "/districts": {
             "get": {
                 "operationId": "districts.index",
-                "description": "Mengembalikan district per halaman (10 data), diurutkan berdasarkan code.",
+                "description": "Untuk semua user yang login. Mengembalikan district per halaman (10 data), diurutkan berdasarkan code.",
                 "summary": "Daftar district",
                 "tags": [
                     "District"
@@ -1070,7 +1070,7 @@
         "/districts/{district}": {
             "get": {
                 "operationId": "districts.show",
-                "description": "Mengembalikan detail district beserta data induk city.",
+                "description": "Untuk semua user yang login. Mengembalikan detail district beserta data induk city.",
                 "summary": "Detail district",
                 "tags": [
                     "District"
@@ -1221,7 +1221,7 @@
         "/cities/{city}/districts": {
             "get": {
                 "operationId": "district.byCity",
-                "description": "Mengembalikan daftar district dalam satu city per halaman (10 data), diurutkan berdasarkan code.",
+                "description": "Untuk semua user yang login. Mengembalikan daftar district dalam satu city per halaman (10 data), diurutkan berdasarkan code.",
                 "summary": "Daftar district berdasarkan city",
                 "tags": [
                     "District"
@@ -1480,7 +1480,7 @@
         "/provinces": {
             "get": {
                 "operationId": "provinces.index",
-                "description": "Mengembalikan province per halaman (10 data), diurutkan berdasarkan id.",
+                "description": "Untuk semua user yang login. Mengembalikan province per halaman (10 data), diurutkan berdasarkan id.",
                 "summary": "Daftar province",
                 "tags": [
                     "Province"
@@ -1692,6 +1692,7 @@
         "/provinces/{province}": {
             "get": {
                 "operationId": "provinces.show",
+                "description": "Untuk semua user yang login.",
                 "summary": "Detail province",
                 "tags": [
                     "Province"

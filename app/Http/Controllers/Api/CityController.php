@@ -18,7 +18,7 @@ class CityController extends Controller
     /**
      * Daftar city
      *
-     * Mengembalikan city per halaman (10 data), diurutkan berdasarkan code.
+     * Untuk semua user yang login. Mengembalikan city per halaman (10 data), diurutkan berdasarkan code.
      */
     #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function index(): AnonymousResourceCollection
@@ -29,7 +29,7 @@ class CityController extends Controller
     /**
      * Daftar city berdasarkan province
      *
-     * Mengembalikan daftar city dalam satu province per halaman (10 data), diurutkan berdasarkan code.
+     * Untuk semua user yang login. Mengembalikan daftar city dalam satu province per halaman (10 data), diurutkan berdasarkan code.
      */
     #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function byProvince(Province $province): AnonymousResourceCollection
@@ -52,7 +52,7 @@ class CityController extends Controller
     /**
      * Detail city
      *
-     * Mengembalikan detail city beserta data induk province.
+     * Untuk semua user yang login. Mengembalikan detail city beserta data induk province.
      */
     public function show(City $city): CityResource
     {

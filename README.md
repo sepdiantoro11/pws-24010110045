@@ -102,3 +102,22 @@ Berdasarkan ketentuan soal:
     "message": "City is deleted."
 }
 ```
+
+## Tugas 4 — Audit Log, Dokumentasi API, dan Pengujian Otomatis
+
+### Ringkasan Implementasi
+- **Channel Audit Log (`config/logging.php`)**: channel `audit` (`daily`, `storage/logs/audit.log`, formatter `Monolog\Formatter\JsonFormatter`, retensi `LOG_AUDIT_DAYS=90`).
+- **Observer (`app/Observers/AuditObserver.php`)**: dipasang pada model `Province`, `City`, dan `District` dengan `#[ObservedBy(AuditObserver::class)]` untuk event `created`, `updated`, `deleted`, dan `restored` (mengecualikan `id`, `created_at`, `updated_at`, `deleted_at`; `restore()` menulis tepat 1 baris `*.restored`).
+- **Seeder (`ProvinceSeeder`, `CitySeeder`, `DistrictSeeder`)**: menggunakan `WithoutModelEvents` agar proses seeding tidak menulis ke audit log.
+- **Dokumentasi OpenAPI (`config/scramble.php`, `api.json`)**: seluruh endpoint `Auth`, `Province`, `City`, dan `District` terdokumentasi di `/docs/api` dan diekspor ke `api.json`.
+
+### Contoh Baris Audit Log (`city.updated`)
+
+```json
+{"message":"city.updated","context":{"user_id":2,"id":4,"changes":{"name":{"old":"Kota Metro","new":"Kota Metro Baru"}}},"level":200,"level_name":"INFO","channel":"local","datetime":"2026-12-30T05:03:45.436364+00:00","extra":{"request_id":"e5fafe6e-fec6-43d9-9212-3f3fd3c45c39"}}
+```
+
+### Pengujian Otomatis (`php artisan test`)
+- Total test lulus: **45 passed (415 assertions)** (mencakup `AuthTest`, `ProvinceApiTest`, `CityApiTest`, `DistrictApiTest`, `RestoreTest`, `AuditLogTest`, `ApiLoggingTest`, `JwtAuthTest`, dan `RegionAuthorizationTest`).
+
+![Output php artisan test](docs/tugas-4-test.png)

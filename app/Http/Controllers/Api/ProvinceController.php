@@ -17,7 +17,7 @@ class ProvinceController extends Controller
     /**
      * Daftar province
      *
-     * Mengembalikan province per halaman (10 data), diurutkan berdasarkan id.
+     * Untuk semua user yang login. Mengembalikan province per halaman (10 data), diurutkan berdasarkan id.
      */
     #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function index(): AnonymousResourceCollection
@@ -39,6 +39,8 @@ class ProvinceController extends Controller
 
     /**
      * Detail province
+     *
+     * Untuk semua user yang login.
      */
     public function show(Province $province): ProvinceResource
     {

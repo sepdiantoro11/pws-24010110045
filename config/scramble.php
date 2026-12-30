@@ -58,15 +58,22 @@ return [
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
         'description' => <<<'MD'
-REST API data wilayah (Province, City, dan District) untuk praktikum Pemrograman Web Service.
+REST API data wilayah Indonesia (**Province**, **City**, dan **District**) untuk praktikum Pemrograman Web Service.
 
-**Autentikasi:** login di `POST /auth/login`, lalu kirim token di header
-`Authorization: Bearer <token>`. Token berlaku 60 menit.
+**Autentikasi:**
+1. Kirim `POST /auth/login` dengan `email` dan `password` untuk mendapatkan JWT (`access_token`).
+2. Kirim token di header `Authorization: Bearer <token>` pada setiap endpoint yang dilindungi. Token berlaku 60 menit dan dapat diperbarui melalui `POST /auth/refresh`.
 
-**Hak akses:**
-- Semua user yang login (`user`, `operator`, `admin`) boleh membaca data wilayah.
-- Menambah, mengubah, dan menghapus `city` serta `district` boleh untuk `operator` dan `admin`.
-- Mengelola `province` serta memulihkan (`restore`) data terhapus hanya untuk `admin`.
+**Tabel Hak Akses:**
+
+| Endpoint | Tanpa Token | `user` | `operator` | `admin` |
+| --- | --- | --- | --- | --- |
+| `POST /auth/login`, `POST /auth/refresh` | Publik | Publik | Publik | Publik |
+| `GET /auth/me`, `POST /auth/logout` | 401 | Diizinkan | Diizinkan | Diizinkan |
+| `GET` semua endpoint `provinces`, `cities`, `districts` | 401 | Diizinkan | Diizinkan | Diizinkan |
+| `POST`, `PUT`, `PATCH`, `DELETE /provinces` | 401 | 403 | 403 | Diizinkan |
+| `POST`, `PUT`, `PATCH`, `DELETE /cities` dan `/districts` | 401 | 403 | Diizinkan | Diizinkan |
+| `POST /cities/{id}/restore` dan `/districts/{id}/restore` | 401 | 403 | 403 | Diizinkan |
 MD,
     ],
 
