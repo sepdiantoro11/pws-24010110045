@@ -7,47 +7,91 @@ use App\Http\Requests\DistrictRequest;
 use App\Http\Resources\DistrictResource;
 use App\Models\City;
 use App\Models\District;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response as ScrambleResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class DistrictController extends Controller
 {
-    public function index()
+    /**
+     * Daftar district
+     *
+     * Mengembalikan district per halaman (10 data), diurutkan berdasarkan code.
+     */
+    #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
+    public function index(): AnonymousResourceCollection
     {
         return DistrictResource::collection(District::orderBy('code')->paginate(10));
     }
 
-    public function byCity(City $city)
+    /**
+     * Daftar district berdasarkan city
+     *
+     * Mengembalikan daftar district dalam satu city per halaman (10 data), diurutkan berdasarkan code.
+     */
+    #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
+    public function byCity(City $city): AnonymousResourceCollection
     {
         return DistrictResource::collection($city->districts()->orderBy('code')->paginate(10));
     }
 
-    public function store(DistrictRequest $request)
+    /**
+     * Tambah district
+     *
+     * Untuk admin dan operator. Kode district harus unik.
+     */
+    public function store(DistrictRequest $request): JsonResponse
     {
         $district = District::create($request->validated());
 
-        return new DistrictResource($district);
+        return (new DistrictResource($district))->response()->setStatusCode(201);
     }
 
-    public function show(District $district)
+    /**
+     * Detail district
+     *
+     * Mengembalikan detail district beserta data induk city.
+     */
+    public function show(District $district): DistrictResource
     {
         $district->load('city');
 
         return new DistrictResource($district);
     }
 
-    public function update(DistrictRequest $request, District $district)
+    /**
+     * Ubah district
+     *
+     * Untuk admin dan operator. PUT wajib mengirim semua field, PATCH boleh sebagian.
+     */
+    public function update(DistrictRequest $request, District $district): DistrictResource
     {
         $district->update($request->validated());
 
         return new DistrictResource($district);
     }
 
-    public function destroy(District $district)
+    /**
+     * Hapus district
+     *
+     * Untuk admin dan operator. Data tidak benar-benar dihapus (soft delete).
+     */
+    public function destroy(District $district): Response
     {
         $district->delete();
 
         return response()->noContent();
     }
 
+    /**
+     * Pulihkan district
+     *
+     * Hanya untuk admin. Memulihkan district yang sudah di-soft-delete apabila city induk masih aktif.
+     */
+    #[ScrambleResponse(404, 'Data district terhapus tidak ditemukan', type: 'array{message: string}')]
+    #[ScrambleResponse(409, 'City induk sedang terhapus', type: 'array{message: string}')]
     public function restore(int $id): DistrictResource
     {
         $district = District::onlyTrashed()->findOrFail($id);
